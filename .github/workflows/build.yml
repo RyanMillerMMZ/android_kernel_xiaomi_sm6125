@@ -51,9 +51,14 @@ jobs:
           sed -i 's|BLOCK=/dev/block/platform/omap/omap_hsmmc.0/by-name/boot;|BLOCK=boot;|g' AnyKernel3/anykernel.sh
           sed -i 's/IS_SLOT_DEVICE=0;/IS_SLOT_DEVICE=1;/g' AnyKernel3/anykernel.sh
           cp out/arch/arm64/boot/Image.gz AnyKernel3/
-          cat out/arch/arm64/boot/dts/qcom/trinket*.dtb > AnyKernel3/dtb
+          if [ -f out/arch/arm64/boot/dtb.img ]; then
+            cp out/arch/arm64/boot/dtb.img AnyKernel3/dtb
+          else
+            find out/arch/arm64/boot/dts -name "*.dtb" -exec cat {} + > AnyKernel3/dtb
+          fi
           cp out/arch/arm64/boot/dtbo.img AnyKernel3/ || true
           cd AnyKernel3 && zip -r9 ../LaurelSprout-CustomKernel.zip * -x .git README.md *placeholder
+
 
 
       - name: Upload Kernel Zip Artifact
