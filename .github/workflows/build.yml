@@ -51,7 +51,10 @@ jobs:
           sed -i 's|BLOCK=/dev/block/platform/omap/omap_hsmmc.0/by-name/boot;|BLOCK=boot;|g' AnyKernel3/anykernel.sh
           sed -i 's/IS_SLOT_DEVICE=0;/IS_SLOT_DEVICE=1;/g' AnyKernel3/anykernel.sh
           cp out/arch/arm64/boot/Image.gz AnyKernel3/
-          find out/arch/arm64/boot/dts -name "trinket.dtb" -exec cp {} AnyKernel3/dtb \;
+          find out/arch/arm64/boot/dts -name "*.dtb" -exec ls -lh {} +
+          DTB_FILE=$(find out/arch/arm64/boot/dts -name "*.dtb" -exec grep -l "trinket-qrd-snd-card" {} + | head -n 1)
+          echo "Selected DTB: $DTB_FILE"
+          cp "$DTB_FILE" AnyKernel3/dtb
           ls -lh AnyKernel3/
           cd AnyKernel3 && zip -r9 ../LaurelSprout-CustomKernel.zip * -x .git README.md *placeholder
 
